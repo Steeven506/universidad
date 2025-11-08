@@ -21,7 +21,40 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role_id',
     ];
+
+    /**
+     * Get the role that owns the user.
+     */
+    public function role()
+    {
+        return $this->belongsTo(Role::class);
+    }
+
+    /**
+     * Check if the user is an admin.
+     */
+    public function isAdmin()
+    {
+        return $this->role && $this->role->name === 'admin';
+    }
+
+    /**
+     * Check if the user is an estudiante.
+     */
+    public function isEstudiante()
+    {
+        return $this->role && $this->role->name === 'estudiante';
+    }
+
+    /**
+     * Check if the user is a secretaria.
+     */
+    public function isSecretaria()
+    {
+        return $this->role && $this->role->name === 'secretaria';
+    }
 
     /**
      * The attributes that should be hidden for serialization.

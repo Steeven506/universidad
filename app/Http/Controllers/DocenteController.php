@@ -28,7 +28,7 @@ class DocenteController extends Controller
 
         Docente::create($request->all());
 
-        return redirect()->route('docentes.index')->with('success', 'Docente creado correctamente.');
+        return redirect()->route('admin.docentes.index')->with('success', 'Docente creado correctamente.');
     }
 
     public function edit(Docente $docente)
@@ -46,12 +46,12 @@ class DocenteController extends Controller
 
         $docente->update($request->all());
 
-        return redirect()->route('docentes.index')->with('success', 'Docente actualizado correctamente.');
+        return redirect()->route('admin.docentes.index')->with('success', 'Docente actualizado correctamente.');
     }
 
     public function destroy(Docente $docente)
     {
         $docente->delete();
-        return redirect()->route('docentes.index')->with('success', 'Docente eliminado correctamente.');
+        return redirect()->route('admin.docentes.index')->with('success', 'Docente eliminado correctamente.');
     }
 }

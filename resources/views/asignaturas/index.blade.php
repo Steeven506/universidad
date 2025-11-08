@@ -1,10 +1,23 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3">📘 Lista de Asignaturas</h1>
-    <a href="{{ route('asignaturas.create') }}" class="btn btn-primary">➕ Nueva Asignatura</a>
-</div>
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-warning d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <a href="{{ route('admin.dashboard') }}" class="btn btn-secondary btn-sm me-2">
+                            <i class="fas fa-arrow-left"></i>
+                        </a>
+                        <span><i class="fas fa-book"></i> Lista de Asignaturas</span>
+                    </div>
+                    <a href="{{ route('admin.asignaturas.create') }}" class="btn btn-dark btn-sm">
+                        <i class="fas fa-plus"></i> Nueva Asignatura
+                    </a>
+                </div>
+
+                <div class="card-body">
 
 @if(session('success'))
     <div class="alert alert-success">{{ session('success') }}</div>
@@ -29,8 +42,8 @@
                     <td>{{ $a->nombre_asignatura }}</td>
                     <td>{{ $a->creditos }}</td>
                     <td>
-                        <a href="{{ route('asignaturas.edit', $a->id) }}" class="btn btn-sm btn-warning">✏️</a>
-                        <form action="{{ route('asignaturas.destroy', $a->id) }}" method="POST" class="d-inline">
+                        <a href="{{ route('admin.asignaturas.edit', $a->id) }}" class="btn btn-sm btn-warning">✏️</a>
+                        <form action="{{ route('admin.asignaturas.destroy', $a->id) }}" method="POST" class="d-inline">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Seguro que deseas eliminar esta asignatura?')">🗑️</button>
@@ -41,5 +54,10 @@
         </tbody>
     </table>
 @endif
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 

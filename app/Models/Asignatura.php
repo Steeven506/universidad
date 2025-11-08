@@ -14,6 +14,17 @@ class Asignatura extends Model
         'nombre_asignatura',
         'creditos',
     ];
+
+    public function horarios()
+    {
+        return $this->hasMany(Horario::class, 'asignatura_id');
+    }
+
+    public function docentes()
+    {
+        return $this->belongsToMany(Docente::class, 'horarios', 'asignatura_id', 'docente_id')
+                    ->distinct();
+    }
 }
 
 

@@ -15,6 +15,16 @@ class Docente extends Model
 
     public function horarios()
     {
-        return $this->hasMany(Horario::class, 'id');
+        return $this->hasMany(Horario::class, 'docente_id');
+    }
+    
+    /**
+     * Get the docente's full name.
+     *
+     * @return string
+     */
+    public function getFullNameAttribute()
+    {
+        return "{$this->nombre} {$this->apellido}";
     }
 }

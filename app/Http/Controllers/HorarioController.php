@@ -3,80 +3,109 @@
 namespace App\Http\Controllers;
 
 use App\Models\Horario;
-use App\Models\Estudiante;
-use App\Models\Docente;
 use App\Models\Asignatura;
+use App\Models\Docente;
+use App\Models\Estudiante;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class HorarioController extends Controller
 {
-
+    /**
+     * Muestra el horario del estudiante.
+     *
+     * @return \Illuminate\View\View
+     */
     public function index()
     {
-        $horarios = Horario::with(['estudiante', 'docente', 'asignatura'])->get();
-        return view('horarios.index', compact('horarios'));
+        $user = auth()->user();
+        
+        // Obtener horarios del estudiante autenticado con relaciones cargadas
+        $horarios = Horario::where('estudiante_id', $user->id)
+            ->with([
+                'docente:id,nombre,apellido', 
+                'asignatura:id,nombre_asignatura,creditos',
+                'estudiante:id,nombre,apellido'
+            ])
+            ->orderByRaw("FIELD(dia, 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes')")
+            ->orderBy('hora_inicio')
+            ->get();
+
+        return view('estudiante.horario', compact('horarios'));
     }
 
-    public function create()
+    /**
+     * Store a newly created horario in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(Request $request)
     {
-        $estudiantes = Estudiante::all();
-        $docentes = Docente::all();
-        $asignaturas = Asignatura::all();
-        return view('horarios.create', compact('estudiantes', 'docentes', 'asignaturas'));
+        $validated = $request->validate(Horario::rules());
+
+        try {
+            $horario = Horario::create($validated);
+            return redirect()->route('estudiante.horario')
+                ->with('success', 'Horario agregado correctamente.');
+        } catch (\Exception $e) {
+            return back()->withInput()
+                ->with('error', 'Error al crear el horario: ' . $e->getMessage());
+        }
     }
 
-
-public function store(Request $request)
-{
-    $request->validate([
-    'estudiante_id' => 'required|exists:estudiantes,id',
-    'docente_id'    => 'required|exists:docentes,id',
-    'asignatura_id' => 'required|exists:asignaturas,id',
-    'dia'           => 'required|string|max:20',
-    'hora_inicio'    => 'required|date_format:H:i',
-    'hora_fin'       => 'required|date_format:H:i|after:hora_inicio',
-    ]);
-
-    Horario::create($request->only([
-        'estudiante_id','docente_id','asignatura_id','dia','hora_inicio','hora_fin'
-    ]));
-
-    return redirect()->route('horarios.index')->with('success','Horario creado correctamente.');
-}
-
-
-    public function edit($id)
+    /**
+     * Update the specified horario in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Horario  $horario
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, Horario $horario)
     {
-        $horario = Horario::findOrFail($id);
-        $estudiantes = Estudiante::all();
-        $docentes = Docente::all();
-        $asignaturas = Asignatura::all();
-        return view('horarios.edit', compact('horario', 'estudiantes', 'docentes', 'asignaturas'));
+        $validated = $request->validate(Horario::rules());
+
+        try {
+            $horario->update($validated);
+            return redirect()->route('estudiante.horario')
+                ->with('success', 'Horario actualizado correctamente.');
+        } catch (\Exception $e) {
+            return back()->withInput()
+                ->with('error', 'Error al actualizar el horario: ' . $e->getMessage());
+        }
     }
 
-   public function update(Request $request, $id)
-{
-    $request->validate([
-        'estudiante_id' => 'required|exists:estudiantes,id',
-        'docente_id'    => 'required|exists:docentes,id',
-        'asignatura_id' => 'required|exists:asignaturas,id',
-        'dia'           => 'required|string|max:20',
-        'hora_inicio'   => 'required|date_format:H:i',
-        'hora_fin'      => 'required|date_format:H:i|after:hora_inicio',
-    ]);
-
-    $horario = Horario::findOrFail($id);
-    $horario->update($request->only([
-        'estudiante_id','docente_id','asignatura_id','dia','hora_inicio','hora_fin'
-    ]));
-
-    return redirect()->route('horarios.index')->with('success','Horario actualizado correctamente.');
-}
-
-    public function destroy($id)
+    /**
+     * Get docentes for select2
+     *
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getDocentes(Request $request)
     {
-        $horario = Horario::findOrFail($id);
-        $horario->delete();
-        return redirect()->route('horarios.index')->with('success', 'Horario eliminado correctamente.');
+        $search = $request->input('q', '');
+        
+        $query = Docente::select('id', 'nombre', 'apellido', 'especialidad');
+        
+        if (!empty($search)) {
+            $query->where(function($q) use ($search) {
+                $q->where('nombre', 'like', "%{$search}%")
+                  ->orWhere('apellido', 'like', "%{$search}%")
+                  ->orWhere('especialidad', 'like', "%{$search}%");
+            });
+        }
+        
+        $docentes = $query->orderBy('nombre')
+            ->orderBy('apellido')
+            ->limit(50)
+            ->get()
+            ->map(function($docente) {
+                return [
+                    'id' => $docente->id,
+                    'text' => $docente->nombre . ' ' . $docente->apellido . ' - ' . ($docente->especialidad ?? 'Sin especialidad')
+                ];
+            });
+            
+        return response()->json($docentes);
     }
 }

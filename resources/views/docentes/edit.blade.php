@@ -4,7 +4,7 @@
 <div class="container">
     <h1>✏️ Editar Docente</h1>
 
-    <form action="{{ route('docentes.update', $docente->id) }}" method="POST">
+    <form action="{{ route('admin.docentes.update', $docente->id) }}" method="POST">
         @csrf
         @method('PUT')
 
@@ -24,7 +24,7 @@
         </div>
 
         <button type="submit" class="btn btn-warning">Actualizar</button>
-        <a href="{{ route('docentes.index') }}" class="btn btn-secondary">Cancelar</a>
+        <a href="{{ route('admin.docentes.index') }}" class="btn btn-secondary">Cancelar</a>
     </form>
 </div>
 @endsection

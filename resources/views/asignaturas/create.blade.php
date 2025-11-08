@@ -14,7 +14,7 @@
         </div>
     @endif
 
-    <form action="{{ route('asignaturas.store') }}" method="POST" class="card p-4 shadow-sm border-0">
+    <form action="{{ route('admin.asignaturas.store') }}" method="POST" class="card p-4 shadow-sm border-0">
         @csrf
 
         <div class="mb-3">
@@ -28,7 +28,7 @@
         </div>
 
         <div class="d-flex justify-content-between">
-            <a href="{{ route('asignaturas.index') }}" class="btn btn-secondary">⬅️ Volver</a>
+            <a href="{{ route('admin.asignaturas.index') }}" class="btn btn-secondary">⬅️ Volver</a>
             <button type="submit" class="btn btn-success">💾 Guardar</button>
         </div>
     </form>

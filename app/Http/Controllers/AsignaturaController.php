@@ -9,7 +9,7 @@ class AsignaturaController extends Controller
 {
     public function index()
     {
-        $asignaturas = Asignatura::all();
+        $asignaturas = Asignatura::with('docentes')->get();
         return view('asignaturas.index', compact('asignaturas'));
     }
 

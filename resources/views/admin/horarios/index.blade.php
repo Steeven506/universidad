@@ -1,46 +1,67 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
-                    <div class="d-flex align-items-center">
-                        @if(auth()->user()->isSecretaria())
-                            <a href="{{ route('secretaria.dashboard') }}" class="btn btn-light btn-sm me-2">
-                                <i class="fas fa-arrow-left"></i>
-                            </a>
-                        @else
-                            <a href="{{ route('admin.dashboard') }}" class="btn btn-light btn-sm me-2">
-                                <i class="fas fa-arrow-left"></i>
-                            </a>
-                        @endif
-                        <span><i class="fas fa-calendar-alt"></i> Gestión de Horarios</span>
-                    </div>
+<div class="container-fluid px-4 py-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh;">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    @if(auth()->user()->isSecretaria())
+                        <a href="{{ route('secretaria.dashboard') }}" class="btn btn-outline-light me-3 rounded-pill">
+                            <i class="fas fa-arrow-left me-2"></i>Volver
+                        </a>
+                    @else
+                        <a href="{{ route('admin.dashboard') }}" class="btn btn-outline-light me-3 rounded-pill">
+                            <i class="fas fa-arrow-left me-2"></i>Volver
+                        </a>
+                    @endif
                     <div>
-                        <button class="btn btn-light btn-sm me-2" id="toggleView">
-                            <i class="fas fa-table"></i> <span id="viewText">Ver Tabla</span>
-                        </button>
-                        @if(auth()->user()->isSecretaria())
-                            <a href="{{ route('secretaria.horarios.create') }}" class="btn btn-light btn-sm">
-                                <i class="fas fa-plus"></i> Asignar Horario
-                            </a>
-                        @else
-                            <a href="{{ route('admin.horarios.create') }}" class="btn btn-light btn-sm">
-                                <i class="fas fa-plus"></i> Asignar Horario
-                            </a>
-                        @endif
+                        <h1 class="text-white fw-bold mb-1">
+                            <i class="fas fa-calendar-alt me-2"></i>Gestión de Horarios
+                        </h1>
+                        <p class="text-white-50 mb-0">Administra horarios de clases y asignaturas</p>
                     </div>
                 </div>
+                <div class="d-flex align-items-center text-white">
+                    <div class="me-3">
+                        <button class="btn btn-outline-light rounded-pill me-2" id="toggleView">
+                            <i class="fas fa-table me-1"></i><span id="viewText">Ver Tabla</span>
+                        </button>
+                        @if(auth()->user()->isSecretaria())
+                            <a href="{{ route('secretaria.horarios.create') }}" class="btn btn-light rounded-pill">
+                                <i class="fas fa-plus me-1"></i>Asignar Horario
+                            </a>
+                        @else
+                            <a href="{{ route('admin.horarios.create') }}" class="btn btn-light rounded-pill">
+                                <i class="fas fa-plus me-1"></i>Asignar Horario
+                            </a>
+                        @endif
+                    </div>
+                    <div class="text-white-50">
+                        <i class="far fa-calendar-alt me-2"></i>{{ date('d/m/Y') }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-                <div class="card-body">
-                    @if (session('success'))
-                        <div class="alert alert-success alert-dismissible fade show" role="alert">
-                            <i class="fas fa-check-circle"></i> {{ session('success') }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                        </div>
-                    @endif
+    <!-- Main Card -->
+    <div class="card border-0 shadow-lg" style="border-radius: 20px;">
+        <div class="card-body p-4">
+            @if (session('success'))
+                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert" style="border-radius: 15px;">
+                    <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert" style="border-radius: 15px;">
+                    <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            @endif
 
                     <!-- Vista de Calendario -->
                     <div id="calendarView" class="mb-4" style="display: none;">
@@ -99,8 +120,12 @@
                                                                 {{ $clase->docente->nombre ?? '' }} {{ $clase->docente->apellido ?? '' }}
                                                             </div>
                                                             <div class="small text-muted">
-                                                                <i class="fas fa-user-graduate"></i>
-                                                                {{ $clase->estudiante->name ?? 'Sin estudiante' }}
+                                                                <i class="fas fa-users"></i>
+                                                                @if($clase->group)
+                                                                    {{ $clase->group->full_name }} ({{ $clase->group->estudiantes->count() }} estudiantes)
+                                                                @else
+                                                                    <span class="text-warning">Sin grupo asignado</span>
+                                                                @endif
                                                             </div>
                                                         </div>
                                                     @endforeach
@@ -121,11 +146,41 @@
 
                         <!-- Leyenda -->
                         <div class="mt-3">
-                            <h6><i class="fas fa-info-circle"></i> Código de Color</h6>
-                            <div class="d-flex gap-3">
-                                <div>
-                                    <span class="badge" style="background-color: #2196F3;">Ramos</span>
-                                    <small class="text-muted ms-1">Clases programadas</small>
+                            <h6><i class="fas fa-info-circle"></i> Información de la Vista</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 class="small">Código de Color - Calendario</h6>
+                                    <div class="d-flex gap-3">
+                                        <div>
+                                            <span class="badge" style="background-color: #2196F3;">
+                                                <i class="fas fa-calendar"></i> Clases
+                                            </span>
+                                            <small class="text-muted ms-1">Horarios programados</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="small">Tipos de Asignación - Tabla</h6>
+                                    <div class="d-flex flex-column gap-1">
+                                        <div>
+                                            <span class="badge bg-primary">
+                                                <i class="fas fa-users"></i> Grupo
+                                            </span>
+                                            <small class="text-muted ms-1">Clase grupal</small>
+                                        </div>
+                                        <div>
+                                            <span class="badge bg-info">
+                                                <i class="fas fa-user"></i> Individual
+                                            </span>
+                                            <small class="text-muted ms-1">Clase individual</small>
+                                        </div>
+                                        <div>
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="fas fa-exclamation-triangle"></i> Sin asignación
+                                            </span>
+                                            <small class="text-muted ms-1">Requiere configuración</small>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -137,7 +192,7 @@
                             <thead class="table-dark">
                                 <tr>
                                     <th>ID</th>
-                                    <th>Estudiante</th>
+                                    <th>Grupo / Estudiante</th>
                                     <th>Docente</th>
                                     <th>Asignatura</th>
                                     <th>Día</th>
@@ -151,10 +206,49 @@
                                     <tr>
                                         <td>{{ $horario->id }}</td>
                                         <td>
-                                            @if($horario->estudiante)
-                                                {{ $horario->estudiante->name }}
+                                            @if($horario->group)
+                                                <div>
+                                                    <span class="badge bg-primary mb-1">
+                                                        <i class="fas fa-users me-1"></i>{{ $horario->group->full_name }}
+                                                    </span>
+                                                    <br>
+                                                    <small class="text-muted">
+                                                        <i class="fas fa-graduation-cap me-1"></i>
+                                                        {{ $horario->group->estudiantes->count() }} estudiante(s) - 
+                                                        Semestre {{ $horario->group->semestre }}°
+                                                    </small>
+                                                    @if($horario->group->estudiantes->count() > 0)
+                                                        <br>
+                                                        <small class="text-info">
+                                                            <i class="fas fa-info-circle me-1"></i>
+                                                            Ver estudiantes: 
+                                                            @foreach($horario->group->estudiantes->take(3) as $est)
+                                                                {{ $est->name }}@if(!$loop->last), @endif
+                                                            @endforeach
+                                                            @if($horario->group->estudiantes->count() > 3)
+                                                                <span class="text-muted">... y {{ $horario->group->estudiantes->count() - 3 }} más</span>
+                                                            @endif
+                                                        </small>
+                                                    @endif
+                                                </div>
+                                            @elseif($horario->estudiante)
+                                                <div>
+                                                    <span class="badge bg-info mb-1">
+                                                        <i class="fas fa-user me-1"></i>Individual
+                                                    </span>
+                                                    <br>
+                                                    <strong>{{ $horario->estudiante->name }}</strong>
+                                                    <br>
+                                                    <small class="text-muted">Asignación individual</small>
+                                                </div>
                                             @else
-                                                <span class="text-muted">Sin estudiante</span>
+                                                <div class="text-center">
+                                                    <span class="badge bg-warning text-dark">
+                                                        <i class="fas fa-exclamation-triangle me-1"></i>Sin asignación
+                                                    </span>
+                                                    <br>
+                                                    <small class="text-muted">Revisa la configuración</small>
+                                                </div>
                                             @endif
                                         </td>
                                         <td>
@@ -255,4 +349,52 @@
     });
 </script>
 @endpush
+
+<style>
+    .btn {
+        transition: all 0.3s ease;
+    }
+    
+    .btn:hover {
+        transform: translateY(-2px);
+    }
+    
+    .table th {
+        border-bottom: 2px solid #e9ecef;
+        font-weight: 600;
+        color: #495057;
+    }
+    
+    .badge {
+        border-radius: 10px;
+        font-weight: 500;
+    }
+    
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.15) !important;
+        transition: all 0.3s ease;
+    }
+    
+    .table-responsive {
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+    
+    .alert {
+        border: none;
+    }
+    
+    @media (max-width: 768px) {
+        .btn-group {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .table-responsive {
+            font-size: 0.875rem;
+        }
+    }
+</style>
+
 @endsection

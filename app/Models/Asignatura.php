@@ -20,7 +20,19 @@ class Asignatura extends Model
         return $this->hasMany(Horario::class, 'asignatura_id');
     }
 
+    /**
+     * Docentes asignados para dictar esta asignatura
+     */
     public function docentes()
+    {
+        return $this->belongsToMany(Docente::class, 'asignatura_docente', 'asignatura_id', 'docente_id')
+                    ->withTimestamps();
+    }
+
+    /**
+     * Docentes que han dictado esta asignatura (desde horarios)
+     */
+    public function docentesEnHorarios()
     {
         return $this->belongsToMany(Docente::class, 'horarios', 'asignatura_id', 'docente_id')
                     ->distinct();

@@ -31,6 +31,42 @@
                             @enderror
                         </div>
 
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-chalkboard-teacher me-2"></i>Docentes que Pueden Dictar esta Asignatura
+                            </label>
+                            <p class="text-muted small">Selecciona los docentes capacitados para dictar esta asignatura (opcional, puedes asignarlo después)</p>
+                            
+                            @if(isset($docentes) && $docentes->count() > 0)
+                                <div class="row">
+                                    @foreach($docentes as $docente)
+                                        <div class="col-md-6 mb-2">
+                                            <div class="form-check">
+                                                <input 
+                                                    class="form-check-input" 
+                                                    type="checkbox" 
+                                                    name="docentes[]" 
+                                                    value="{{ $docente->id }}" 
+                                                    id="docente{{ $docente->id }}"
+                                                    {{ in_array($docente->id, old('docentes', [])) ? 'checked' : '' }}
+                                                >
+                                                <label class="form-check-label" for="docente{{ $docente->id }}">
+                                                    <strong>{{ $docente->nombre }} {{ $docente->apellido }}</strong>
+                                                    <br>
+                                                    <small class="text-muted">{{ $docente->especialidad }}</small>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    No hay docentes registrados. Puedes asignar docentes después de crear la asignatura.
+                                </div>
+                            @endif
+                        </div>
+
                         <div class="d-flex justify-content-between">
                             <a href="{{ route('admin.asignaturas.index') }}" class="btn btn-secondary">
                                 <i class="fas fa-times"></i> Cancelar

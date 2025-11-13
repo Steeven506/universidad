@@ -57,6 +57,23 @@ class User extends Authenticatable
     }
 
     /**
+     * Check if the user is a docente.
+     */
+    public function isDocente()
+    {
+        return $this->role && $this->role->name === 'docente';
+    }
+
+    /**
+     * Groups that this user belongs to (for students).
+     */
+    public function groups()
+    {
+        return $this->belongsToMany(Group::class, 'group_user', 'user_id', 'group_id')
+                    ->withTimestamps();
+    }
+
+    /**
      * The attributes that should be hidden for serialization.
      *
      * @var list<string>

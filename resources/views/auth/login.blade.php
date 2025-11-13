@@ -14,6 +14,14 @@
             </div>
         @endif
 
+        <!-- Session Error -->
+        @if (session('error'))
+            <div class="error-message">
+                <span class="material-icons">error</span>
+                {{ session('error') }}
+            </div>
+        @endif
+
         <!-- Error Messages -->
         @if ($errors->any())
             <div class="error-message">

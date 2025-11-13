@@ -20,12 +20,15 @@ class HorarioController extends Controller
     {
         $user = auth()->user();
         
-        // Obtener horarios del estudiante autenticado con relaciones cargadas
-        $horarios = Horario::where('estudiante_id', $user->id)
+        // Obtener los grupos a los que pertenece el estudiante
+        $gruposDelEstudiante = $user->groups()->pluck('groups.id');
+        
+        // Obtener horarios de los grupos del estudiante con relaciones cargadas
+        $horarios = Horario::whereIn('group_id', $gruposDelEstudiante)
             ->with([
                 'docente:id,nombre,apellido', 
                 'asignatura:id,nombre_asignatura,creditos',
-                'estudiante:id,nombre,apellido'
+                'group.estudiantes:id,name,email'
             ])
             ->orderByRaw("FIELD(dia, 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes')")
             ->orderBy('hora_inicio')
@@ -73,6 +76,48 @@ class HorarioController extends Controller
             return back()->withInput()
                 ->with('error', 'Error al actualizar el horario: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Muestra el horario del docente.
+     *
+     * @return \Illuminate\View\View
+     */
+    public function horarioDocente()
+    {
+        $user = auth()->user();
+        
+        // Buscar el docente asociado al usuario por user_id
+        $docente = Docente::where('user_id', $user->id)->first();
+        
+        // Si no hay asociación directa, buscar por nombre
+        if (!$docente) {
+            $nombreParts = explode(' ', $user->name);
+            $docente = Docente::where('nombre', 'like', '%' . $nombreParts[0] . '%')
+                ->orWhere('apellido', 'like', '%' . ($nombreParts[1] ?? '') . '%')
+                ->first();
+        }
+        
+        if (!$docente) {
+            return view('docente.horario', [
+                'horarios' => collect([]),
+                'docente' => null,
+                'message' => 'No se encontró un perfil de docente asociado a tu usuario. Por favor contacta al administrador para vincular tu cuenta.'
+            ]);
+        }
+        
+        // Obtener horarios del docente con relaciones cargadas
+        $horarios = Horario::where('docente_id', $docente->id)
+            ->with([
+                'group.estudiantes:id,name,email', 
+                'asignatura:id,nombre_asignatura,creditos',
+                'estudiante:id,name,email'
+            ])
+            ->orderByRaw("FIELD(dia, 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes')")
+            ->orderBy('hora_inicio')
+            ->get();
+
+        return view('docente.horario', compact('horarios', 'docente'));
     }
 
     /**

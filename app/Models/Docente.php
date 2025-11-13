@@ -11,11 +11,25 @@ class Docente extends Model
     public $incrementing = true;
     protected $keyType = 'int';
 
-    protected $fillable = ['nombre', 'apellido', 'especialidad'];
+    protected $fillable = ['nombre', 'apellido', 'especialidad', 'user_id'];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function horarios()
     {
         return $this->hasMany(Horario::class, 'docente_id');
+    }
+
+    /**
+     * Asignaturas que este docente puede dictar
+     */
+    public function asignaturas()
+    {
+        return $this->belongsToMany(Asignatura::class, 'asignatura_docente', 'docente_id', 'asignatura_id')
+                    ->withTimestamps();
     }
     
     /**

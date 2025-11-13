@@ -32,6 +32,7 @@
                 <th>ID</th>
                 <th>Nombre</th>
                 <th>Créditos</th>
+                <th>Docentes</th>
                 <th>Acciones</th>
             </tr>
         </thead>
@@ -40,13 +41,29 @@
                 <tr>
                     <td>{{ $a->id }}</td>
                     <td>{{ $a->nombre_asignatura }}</td>
-                    <td>{{ $a->creditos }}</td>
+                    <td><span class="badge bg-primary">{{ $a->creditos }}</span></td>
                     <td>
-                        <a href="{{ route('admin.asignaturas.edit', $a->id) }}" class="btn btn-sm btn-warning">✏️</a>
+                        @if($a->docentes->count() > 0)
+                            @foreach($a->docentes as $docente)
+                                <span class="badge bg-success me-1">{{ $docente->nombre }} {{ $docente->apellido }}</span>
+                            @endforeach
+                        @else
+                            <span class="text-muted small">Sin docentes asignados</span>
+                        @endif
+                    </td>
+                    <td>
+                        <a href="{{ route('admin.asignaturas.asignar-docentes', $a->id) }}" class="btn btn-sm btn-info" title="Asignar Docentes">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                        </a>
+                        <a href="{{ route('admin.asignaturas.edit', $a->id) }}" class="btn btn-sm btn-warning" title="Editar">
+                            <i class="fas fa-edit"></i>
+                        </a>
                         <form action="{{ route('admin.asignaturas.destroy', $a->id) }}" method="POST" class="d-inline">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Seguro que deseas eliminar esta asignatura?')">🗑️</button>
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Seguro que deseas eliminar esta asignatura?')" title="Eliminar">
+                                <i class="fas fa-trash"></i>
+                            </button>
                         </form>
                     </td>
                 </tr>

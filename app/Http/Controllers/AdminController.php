@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Models\Group;
 
 class AdminController extends Controller
 {
@@ -24,8 +25,23 @@ class AdminController extends Controller
         $totalEstudiantes = User::whereHas('role', function($query) {
             $query->where('name', 'estudiante');
         })->count();
+        $totalDocentes = \App\Models\Docente::count();
+        $totalAsignaturas = \App\Models\Asignatura::count();
+        $totalHorarios = \App\Models\Horario::count();
+        $totalGrupos = Group::count();
+        $gruposActivos = Group::where('activo', true)->count();
 
-        return view('admin.dashboard', compact('totalUsuarios', 'totalAdmins', 'totalSecretarias', 'totalEstudiantes'));
+        return view('admin.dashboard', compact(
+            'totalUsuarios', 
+            'totalAdmins', 
+            'totalSecretarias', 
+            'totalEstudiantes',
+            'totalDocentes',
+            'totalAsignaturas',
+            'totalHorarios',
+            'totalGrupos',
+            'gruposActivos'
+        ));
     }
 
     /**

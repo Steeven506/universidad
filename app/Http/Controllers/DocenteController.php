@@ -10,12 +10,12 @@ class DocenteController extends Controller
     public function index()
     {
         $docentes = Docente::all();
-        return view('docentes.index', compact('docentes'));
+        return view('admin.docentes.index', compact('docentes'));
     }
 
     public function create()
     {
-        return view('docentes.create');
+        return view('admin.docentes.create');
     }
 
     public function store(Request $request)
@@ -33,7 +33,7 @@ class DocenteController extends Controller
 
     public function edit(Docente $docente)
     {
-        return view('docentes.edit', compact('docente'));
+        return view('admin.docentes.edit', compact('docente'));
     }
 
     public function update(Request $request, Docente $docente)

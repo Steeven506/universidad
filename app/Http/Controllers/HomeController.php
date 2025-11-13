@@ -21,6 +21,10 @@ class HomeController extends Controller
             return redirect()->route('secretaria.dashboard');
         }
         
+        if (auth()->user()->isDocente()) {
+            return redirect()->route('docente.horario');
+        }
+        
         return redirect()->route('estudiante.horario');
     }
 }

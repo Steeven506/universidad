@@ -7,12 +7,20 @@ use App\Http\Controllers\DocenteController;
 use App\Http\Controllers\AsignaturaController;
 use App\Http\Controllers\AdminHorarioController;
 use App\Http\Controllers\SecretariaController;
+use App\Http\Controllers\GroupController;
+use App\Http\Controllers\AdminUserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     if (auth()->check()) {
         if (auth()->user()->isAdmin()) {
             return redirect()->route('admin.dashboard');
+        }
+        if (auth()->user()->isSecretaria()) {
+            return redirect()->route('secretaria.dashboard');
+        }
+        if (auth()->user()->isDocente()) {
+            return redirect()->route('docente.horario');
         }
         return redirect()->route('estudiante.horario');
     }
@@ -40,15 +48,27 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Gestión de Docentes
         Route::resource('docentes', DocenteController::class);
         
+        // Gestión de Grupos
+        Route::resource('groups', GroupController::class);
+        
         // Gestión de Asignaturas
         Route::resource('asignaturas', AsignaturaController::class);
+        Route::get('/asignaturas/{asignatura}/docentes', [AsignaturaController::class, 'asignarDocentes'])->name('asignaturas.asignar-docentes');
+        Route::post('/asignaturas/{asignatura}/docentes', [AsignaturaController::class, 'guardarDocentes'])->name('asignaturas.guardar-docentes');
         
         // Gestión de Horarios
         Route::resource('horarios', AdminHorarioController::class);
+        
+        // Gestión de Usuarios
+        Route::get('/usuarios', [AdminUserController::class, 'index'])->name('usuarios');
+        Route::put('/usuarios/{user}', [AdminUserController::class, 'update'])->name('usuarios.update');
+        Route::post('/usuarios/{user}/change-role', [AdminUserController::class, 'changeRole'])->name('usuarios.change-role');
+        Route::delete('/usuarios/{user}', [AdminUserController::class, 'destroy'])->name('usuarios.destroy');
     });
 
-    // Ruta para obtener docentes (disponible para todos los usuarios autenticados)
+    // Rutas AJAX (disponibles para todos los usuarios autenticados)
     Route::get('/horarios/docentes', [HorarioController::class, 'getDocentes'])->name('horarios.docentes');
+    Route::get('/groups/search', [GroupController::class, 'getGroups'])->name('groups.search');
 
     // Grupo de rutas para secretarias
     Route::middleware(['role:secretaria'])->prefix('secretaria')->name('secretaria.')->group(function () {
@@ -62,6 +82,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware(['role:estudiante'])->prefix('estudiante')->name('estudiante.')->group(function () {
         Route::get('/horario', [HorarioController::class, 'index'])->name('horario');
         // Aquí puedes agregar más rutas de estudiante
+    });
+
+    // Grupo de rutas para docentes
+    Route::middleware(['role:docente'])->prefix('docente')->name('docente.')->group(function () {
+        Route::get('/horario', [HorarioController::class, 'horarioDocente'])->name('horario');
     });
 
     // Ruta de dashboard que redirige según el rol del usuario

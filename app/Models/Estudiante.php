@@ -15,6 +15,6 @@ class Estudiante extends Model
 
     public function horarios()
     {
-        return $this->hasMany(Horario::class, 'id');
+        return $this->hasMany(Horario::class, 'estudiante_id');
     }
 }

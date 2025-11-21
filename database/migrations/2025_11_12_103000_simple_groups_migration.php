@@ -42,22 +42,25 @@ return new class extends Migration
             });
         }
 
-        // 3. Eliminar índice único actual de horarios
+        // 3. Eliminar índice único actual de horarios (de forma segura)
         Schema::table('horarios', function (Blueprint $table) {
             try {
                 $table->dropUnique('unique_horario_estudiante');
             } catch (\Exception $e) {
-                // No existe, continuar
+                // Si no existe, continuar
             }
         });
 
-        // 4. Solo modificar horarios si group_id no existe aún
+        // 4. Modificar horarios si group_id no existe aún
         if (!Schema::hasColumn('horarios', 'group_id')) {
-            // Eliminar FK actual de estudiante_id y la columna
             DB::statement('SET foreign_key_checks = 0');
-            
+
+            // Eliminar FK y columna estudiante_id si existe
             Schema::table('horarios', function (Blueprint $table) {
                 if (Schema::hasColumn('horarios', 'estudiante_id')) {
+                    try {
+                        $table->dropForeign(['estudiante_id']);
+                    } catch (\Exception $e) {}
                     $table->dropColumn('estudiante_id');
                 }
             });
@@ -79,11 +82,18 @@ return new class extends Migration
         DB::statement('SET foreign_key_checks = 0');
 
         Schema::table('horarios', function (Blueprint $table) {
-            $table->dropUnique('unique_horario_group');
-            $table->dropIndex(['group_id']);
-            $table->dropForeign(['group_id']);
+            try {
+                $table->dropUnique('unique_horario_group');
+            } catch (\Exception $e) {}
+            try {
+                $table->dropIndex(['group_id']);
+            } catch (\Exception $e) {}
+            try {
+                $table->dropForeign(['group_id']);
+            } catch (\Exception $e) {}
             $table->dropColumn('group_id');
-            
+
+            // Restaurar columna estudiante_id
             $table->unsignedBigInteger('estudiante_id')->after('id');
             $table->foreign('estudiante_id')->references('id')->on('users')->onDelete('cascade');
             $table->unique(['estudiante_id', 'asignatura_id', 'dia', 'hora_inicio'], 'unique_horario_estudiante');
